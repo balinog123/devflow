@@ -1,0 +1,15 @@
+{
+  "name": "devflow",
+  "description": "devflow: an issue-to-merge workflow plugin for Claude Code on GitLab or GitHub.",
+  "owner": {
+    "name": "Fülöp Márk",
+    "url": "https://github.com/balinog123"
+  },
+  "plugins": [
+    {
+      "name": "devflow",
+      "source": "./",
+      "description": "Issue-to-merge workflow for Claude Code on GitLab or GitHub, driven by one project config file."
+    }
+  ]
+}

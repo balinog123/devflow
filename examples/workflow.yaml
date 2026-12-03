@@ -1,0 +1,127 @@
+# devflow project config. Copy to .claude/workflow.yaml in your project,
+# or run /devflow:setup to generate it from the repo.
+# Every devflow skill reads this file first. Keys marked (optional) may be left out.
+
+project:
+  name: Example App
+  # Language for everything the agents write: issues, MRs/PRs, docs, code identifiers.
+  language: English
+
+platform:
+  # gitlab | github
+  type: gitlab
+  # GitLab "group/subgroup/project" or GitHub "owner/repo"
+  repo: example-group/example-app
+  # How the agent talks to the platform: mcp (connected GitLab/GitHub MCP server) | cli (glab / gh)
+  access: mcp
+
+branches:
+  # The protected default branch. Agents never merge into it.
+  default: main
+  # (optional) Long-lived integration branch that all MRs/PRs target.
+  # Leave empty to target the default branch directly.
+  integration: integration/v0.1
+  # Prefix for work branches. Full name: <prefix><topic>-<issue number>
+  prefix: feat/v0.1-
+  # Where git worktrees are created, relative to the repo root (keep it gitignored).
+  worktrees: .claude/worktrees
+
+# Merging rules for agents.
+merge:
+  # Agents may merge into the integration branch only when the owner names the MR/PR
+  # and its pipeline is green. Never into the default branch.
+  agents_may_merge_integration: owner-request-only
+
+tracker:
+  # Issue key format written in branches, titles and docs: "#<n>"
+  # Label names. Rename them to match your project; the meaning stays fixed.
+  labels:
+    status:
+      todo: status:todo
+      in_progress: status:in-progress
+      in_review: status:in-review
+    # Exactly one type per issue.
+    types: [type:bug, type:feature, type:design, type:idea, type:cleanup, type:ci-cd, type:architecture]
+    # Types that are never picked up for unattended implementation.
+    design_only_types: [type:idea, type:architecture]
+    # Prefixes for grouping labels. Every issue gets one version and the areas it touches.
+    version_prefix: "version:"
+    area_prefix: "area:"
+    # A person implements it, AI only reviews.
+    human: human
+    # An umbrella issue holding a manual QA checklist.
+    qa_checklist: qa-checklist
+    # A design proposal issue.
+    proposal: proposal
+    duplicate: duplicate
+    wontfix: wontfix
+
+# Implementation lanes. Each lane is one subagent with a strict file scope.
+# Work touching several lanes runs them in this order, with a contract between them.
+lanes:
+  - name: backend
+    agent: devflow:backend-dev
+    paths: ["server/**", "db/**"]
+    build: "npm run build --workspace server"
+    test: "npm test --workspace server"
+  - name: frontend
+    agent: devflow:frontend-dev
+    paths: ["web/**"]
+    build: "pnpm --dir web build"
+    test: "pnpm --dir web test"
+    # (optional) extra rules for this lane, read by the agent
+    rules: |
+      React + TypeScript, shadcn/ui with the project theme. One feature = one view.
+
+# Small edits may skip the subagents: single file, under this many changed lines,
+# and no change to a contract, migration, public export or shared type.
+inline_edit_limit: 20
+
+docs:
+  # Table of every doc and when to read it. The docs-sync skill keeps it current.
+  index: CLAUDE.md
+  contracts: docs/contracts
+  testing: docs/testing
+  tech_debt: docs/tech_debt.md
+  architecture: docs/architecture.md
+  runbook: docs/runbook.md
+  # (optional) other docs the agents must keep in step with code
+  others: [README.md, docs/shared_systems.md]
+
+# (optional) Code navigation. "graphify" = query the graphify knowledge graph before grepping.
+code_graph:
+  tool: graphify
+  output: graphify-out
+
+migrations:
+  dir: db/migrations
+  # File name pattern, UTC timestamp
+  naming: "YYYYMMDDHHMM_<area>_<what>.sql"
+  # Facts about your migration runner the agent must respect.
+  runner_notes: |
+    Files run in file name order and are tracked by file name: never edit an applied file.
+    No transaction around a file: make statements repeat-safe (IF NOT EXISTS / IF EXISTS).
+  # Header comment markers to use when true
+  markers: [BREAKING, DATA LOSS]
+
+ci:
+  config: .gitlab-ci.yml
+  # Checks an agent may run locally to reproduce a failure.
+  local_checks:
+    - bash scripts/ci/check_migrations.sh
+    - pnpm --dir web lint
+  # Jobs an agent must never run or retry.
+  never_run: [deploy:production]
+
+scaffold:
+  # An existing module new ones should mirror.
+  reference_module: server/modules/orders
+  # Name pattern new modules must match (regex)
+  name_pattern: "^[a-z][a-z0-9_]+$"
+  # Where a new module must be registered so it loads
+  registration: server/modules/index.ts
+
+qa:
+  # (optional) tools the qa-run skill may use to drive the app: MCP servers, browser, scripts
+  tools: [browser]
+  reports: docs/testing/runs

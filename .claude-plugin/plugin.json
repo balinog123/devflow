@@ -1,0 +1,13 @@
+{
+  "name": "devflow",
+  "displayName": "devflow",
+  "version": "0.1.0",
+  "description": "Issue-to-merge workflow for Claude Code: plan, implement with contract-first subagents, review, fix CI, test docs and release, on GitLab or GitHub, driven by one project config file.",
+  "author": {
+    "name": "Fülöp Márk",
+    "url": "https://github.com/balinog123"
+  },
+  "repository": "https://github.com/balinog123/claude-dev-flow",
+  "license": "MIT",
+  "keywords": ["workflow", "gitlab", "github", "subagents", "code-review", "ci", "planning"]
+}
