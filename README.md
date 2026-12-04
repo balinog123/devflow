@@ -54,7 +54,7 @@ The ideas that made the difference:
 In Claude Code:
 
 ```text
-/plugin marketplace add balinog123/claude-dev-flow
+/plugin marketplace add balinog123/devflow
 /plugin install devflow@devflow
 ```
 

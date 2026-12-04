@@ -7,7 +7,7 @@
     "name": "Fülöp Márk",
     "url": "https://github.com/balinog123"
   },
-  "repository": "https://github.com/balinog123/claude-dev-flow",
+  "repository": "https://github.com/balinog123/devflow",
   "license": "MIT",
   "keywords": ["workflow", "gitlab", "github", "subagents", "code-review", "ci", "planning"]
 }
